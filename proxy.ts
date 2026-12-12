@@ -1,11 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
+import { isDemoMode } from "@/lib/demo/client";
 
 const PUBLIC_ROUTES = ["/login", "/auth/callback", "/auth/error"];
 const MFA_ROUTES = ["/mfa/enroll", "/mfa/challenge"];
 
 export async function proxy(request: NextRequest) {
+  if (isDemoMode) {
+    // Demo mode has no accounts: send sign-in and MFA pages straight to the dashboard.
+    const { pathname } = request.nextUrl;
+    if ([...PUBLIC_ROUTES, ...MFA_ROUTES].some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return applySecurityHeaders(NextResponse.redirect(url));
+    }
+    return applySecurityHeaders(NextResponse.next({ request }));
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(

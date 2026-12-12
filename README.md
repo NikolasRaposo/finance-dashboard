@@ -77,6 +77,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000), sign in with Google, and set up MFA on first login.
 
+## Demo mode
+
+Set `NEXT_PUBLIC_DEMO_MODE=1` to run without Supabase: no sign-in, fixed sample data generated relative to today (`lib/demo/data.ts`), and every write returns a "changes are disabled" message. `lib/demo/client.ts` answers the same queries and RPCs the app uses, so the pages run unchanged. This is how the public demo is hosted.
+
+```bash
+NEXT_PUBLIC_DEMO_MODE=1 npm run build && npm start
+```
+
 ## Deploy
 
 Works on any Node host. On **Vercel**, import the repo and set the environment variables. On **Cloudflare Workers**, use [OpenNext](https://opennext.js.org/cloudflare). Remember to add your production `/auth/callback` URL to Supabase's allowed redirects.
